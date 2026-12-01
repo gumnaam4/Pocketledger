@@ -9,6 +9,7 @@ PocketLedger is a static, browser-based personal finance app. The interface is H
 - Data is specific to the browser and site origin. It does not sync to another device or another domain.
 - Clearing site data or using private browsing can remove the records. This version has no export, import, or restore feature.
 - The app downloads the Pyodide runtime from jsDelivr to execute its Python calculations. The runtime is code only; PocketLedger does not send transaction data to that CDN.
+- In Settings, choose a PNG, JPEG, or WebP image up to 5 MB to use as the app logo and browser tab icon. The image is resized and stored in the same browser-local settings.
 - Do not use shared devices or treat browser storage as encrypted financial storage.
 - PDF/report generation has been removed.
 

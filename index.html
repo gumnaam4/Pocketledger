@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b1520">
     <meta name="description" content="Private, browser-local personal finance and shared expense tracking.">
-    <link rel="icon" href="data:,">
+    <link id="app-favicon" rel="icon" href="./assets/pocketledger-icon.svg" type="image/svg+xml">
+    <link id="app-touch-icon" rel="apple-touch-icon" href="./assets/pocketledger-icon.svg">
     <title>PocketLedger — Your Money. Your Control.</title>
     <link rel="stylesheet" href="./assets/styles.css">
     <script type="module" src="./assets/app.js"></script>
@@ -14,7 +15,7 @@
     <div class="app-shell">
       <aside class="sidebar" id="sidebar" aria-label="Main navigation">
         <a class="brand" href="#" data-page-link="Overview">
-          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-mark" id="brand-mark" aria-hidden="true">P</span>
           <span><strong>PocketLedger</strong><small>Your Money. Your Control.</small></span>
         </a>
         <nav class="navigation" id="navigation"></nav>

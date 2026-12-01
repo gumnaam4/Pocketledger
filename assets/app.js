@@ -38,7 +38,7 @@ let toastTimer;
 function initialState() {
   return {
     version: 1,
-    settings: { user_name: "Me", friend_name: "Friend", currency: "INR" },
+    settings: { user_name: "Me", friend_name: "Friend", currency: "INR", app_icon_url: "" },
     accounts: [
       { id: "bank-main", name: "Main Bank Account", type: "Bank", opening_balance_paise: 0 },
       { id: "upi", name: "UPI", type: "UPI", opening_balance_paise: 0 },
@@ -390,6 +390,12 @@ function renderSettings() {
       <label>Friend’s name<input name="friendName" value="${escapeHtml(state.settings.friend_name)}" maxlength="50" required></label>
       <label>Currency<select name="currency"><option value="INR" ${state.settings.currency === "INR" ? "selected" : ""}>INR — Indian Rupee</option><option value="USD" ${state.settings.currency === "USD" ? "selected" : ""}>USD — US Dollar</option></select></label>
     </div><button class="primary-button" type="submit">Save settings</button></form></section>
+    <section class="panel"><h2>App icon picture</h2><div class="icon-editor">
+      <div class="icon-preview" id="icon-preview">${state.settings.app_icon_url ? `<img src="${escapeHtml(state.settings.app_icon_url)}" alt="Current app icon">` : "P"}</div>
+      <div class="icon-controls"><label>Choose an image<input id="app-icon-upload" name="appIcon" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <p>PNG, JPEG, or WebP up to 5 MB. It will be resized for the app logo and browser tab icon, and stored only in this browser.</p>
+        <button class="secondary-button" id="remove-app-icon" type="button" ${state.settings.app_icon_url ? "" : "hidden"}>Use default icon</button></div>
+    </div></section>
     <section class="panel warning-panel"><h2>Clear browser data</h2><p>This permanently removes PocketLedger records from this browser. There is no cloud copy or restore file.</p>
       <button class="danger-button" id="clear-data" type="button">Clear all local data</button></section>
     <p class="privacy-note"><strong>Local-only storage:</strong> PocketLedger writes to this browser’s local storage. Data is not synchronized to other devices, and clearing browser site data will remove it.</p>`;
@@ -415,7 +421,38 @@ function render() {
     "Settings": renderSettings,
   };
   main.innerHTML = pages[currentPage]();
+  applyAppIcon();
   closeMenu();
+}
+
+function applyAppIcon() {
+  const iconUrl = state.settings.app_icon_url || "./assets/pocketledger-icon.svg";
+  document.querySelector("#app-favicon").href = iconUrl;
+  document.querySelector("#app-touch-icon").href = iconUrl;
+  const brandMark = document.querySelector("#brand-mark");
+  brandMark.innerHTML = state.settings.app_icon_url
+    ? `<img src="${escapeHtml(state.settings.app_icon_url)}" alt="">`
+    : "P";
+}
+
+async function imageAsAppIcon(file) {
+  const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+  if (!allowedTypes.includes(file.type)) throw new Error("Choose a PNG, JPEG, or WebP image.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("The image must be 5 MB or smaller.");
+
+  const image = await createImageBitmap(file);
+  const size = 128;
+  const scale = Math.max(size / image.width, size / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser cannot process the selected image.");
+  context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+  image.close();
+  return canvas.toDataURL("image/png");
 }
 
 function showToast(message, type = "success") {
@@ -459,6 +496,20 @@ function nextDueDate(value, frequency) {
 }
 
 main.addEventListener("change", (event) => {
+  if (event.target.matches("#app-icon-upload")) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    imageAsAppIcon(file).then((iconUrl) => {
+      state.settings.app_icon_url = iconUrl;
+      persist();
+      render();
+      showToast("App icon updated on this device.");
+    }).catch((error) => {
+      event.target.value = "";
+      showToast(error.message || "Could not use that image.", "error");
+    });
+    return;
+  }
   if (event.target.matches("[data-record-type]")) {
     const form = event.target.closest("form");
     const category = form.querySelector('[name="category"]');
@@ -606,6 +657,11 @@ main.addEventListener("click", (event) => {
       state = initialState();
       saveAndRender("Local data cleared.");
     }
+    return;
+  }
+  if (event.target.closest("#remove-app-icon")) {
+    state.settings.app_icon_url = "";
+    saveAndRender("Default app icon restored.");
   }
 });
 
