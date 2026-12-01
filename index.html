@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1520">
+    <meta name="description" content="Private, browser-local personal finance and shared expense tracking.">
+    <link rel="icon" href="data:,">
+    <title>PocketLedger — Your Money. Your Control.</title>
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script type="module" src="./assets/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" data-page-link="Overview">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span><strong>PocketLedger</strong><small>Your Money. Your Control.</small></span>
+        </a>
+        <nav class="navigation" id="navigation"></nav>
+        <div class="sidebar-foot">
+          <span class="privacy-dot"></span>
+          Stored only in this browser
+        </div>
+      </aside>
+
+      <div class="page-shell">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <div class="topbar-label">Personal finance</div>
+          <div class="privacy-badge"><span class="privacy-dot"></span><span>Private on this device</span></div>
+        </header>
+        <main class="main-content" id="main-content" tabindex="-1">
+          <div class="loading-state" id="loading-state">
+            <div class="loading-mark">P</div>
+            <h1>Starting PocketLedger</h1>
+            <p id="loading-message">Loading the in-browser Python runtime…</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>
